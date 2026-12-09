@@ -104,12 +104,22 @@ export function PricingEditForm({
   }, [planId, subscriptionsData, form]);
 
   const onSubmit: SubmitHandler<PricingValues> = async (values) => {
+    const payload: PricingValues = {
+      ...values,
+      priceLabel:
+        values.priceLabel?.trim() ||
+        (values.customPricing
+          ? "Custom"
+          : values.price === 0
+            ? "$0/month"
+            : `$${values.price}/month`),
+    };
     try {
       if (planId) {
-        await updateMutation.mutateAsync({ id: planId, data: values });
+        await updateMutation.mutateAsync({ id: planId, data: payload });
         toast.success("Subscription updated successfully");
       } else {
-        await createMutation.mutateAsync(values);
+        await createMutation.mutateAsync(payload);
         toast.success("Subscription created successfully");
       }
       onSuccess();
@@ -185,21 +195,6 @@ export function PricingEditForm({
               {form.formState.errors.price && (
                 <p className="text-xs text-destructive">
                   {form.formState.errors.price.message}
-                </p>
-              )}
-            </div>
-            <div className="space-y-3">
-              <label className="text-sm font-bold text-foreground">
-                Price Label
-              </label>
-              <Input
-                {...form.register("priceLabel")}
-                placeholder="Custom or $0/month"
-                className="h-12 rounded-xl border-border bg-background text-foreground placeholder:text-muted-foreground"
-              />
-              {form.formState.errors.priceLabel && (
-                <p className="text-xs text-destructive">
-                  {form.formState.errors.priceLabel.message}
                 </p>
               )}
             </div>
